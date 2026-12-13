@@ -129,6 +129,14 @@ export class WSLManager {
         );
     }
 
+    spawnRaw(args: string[]): cp.ChildProcess {
+        return cp.spawn(wslBinary, args, {
+            windowsHide: true,
+            windowsVerbatimArguments: false,
+            stdio: ['pipe', 'pipe', 'pipe'],
+        });
+    }
+
     private async _execWSL(label: string, args: string[]): Promise<string> {
         const resp = this._runWSLCommand(args, 'auto');
         const { exitCode } = await resp.exitPromise;

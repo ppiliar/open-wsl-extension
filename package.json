@@ -285,7 +285,7 @@
 		"bundle": "node esbuild.js",
 		"compile": "tsc -b",
 		"watch": "node esbuild.js --watch",
-		"lint": "eslint src",
+		"lint": "eslint src scripts",
 		"lint:scripts": "shellcheck -s bash scripts/server.sh",
 		"package": "npx @vscode/vsce package",
 		"update-dts": "npx @vscode/dts dev 1.82.0 && npx @vscode/dts 1.82.0",
