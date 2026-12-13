@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import Log from './common/logger';
-import { RemoteWSLResolver, REMOTE_WSL_AUTHORITY } from './authResolver';
-import { promptOpenRemoteWSLWindow } from './commands';
-import { DistroTreeDataProvider } from './distroTreeView';
+import { RemoteWSLResolver, REMOTE_WSL_AUTHORITY, getDistroFromAuthority } from './authResolver';
+import { promptOpenRemoteWSLWindow, restartRemoteServer } from './commands';
+import { DistroItem, DistroTreeDataProvider } from './distroTreeView';
 import { getRemoteWorkspaceLocationData, RemoteLocationHistory } from './remoteLocationHistory';
 import { WSLManager } from './wsl/wslManager';
 import { isWindows } from './common/platform';
@@ -35,6 +35,10 @@ export async function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.connectUsingDistro', () => promptOpenRemoteWSLWindow(wslManager, false, true)));
     context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.connectUsingDistroInNewWindow', () => promptOpenRemoteWSLWindow(wslManager, false, false)));
     context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.showLog', () => logger.show()));
+    context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.restartServer', (item?: DistroItem) => {
+        const currentDistro = remoteWSLResolver.activeDistro ?? getDistroFromAuthority(vscode.env.remoteAuthority);
+        return restartRemoteServer(wslManager, logger, item?.name, currentDistro);
+    }));
 }
 
 export function deactivate() {

@@ -34,6 +34,7 @@
 		"onCommand:openremotewsl.connectUsingDistro",
 		"onCommand:openremotewsl.connectUsingDistroInNewWindow",
 		"onCommand:openremotewsl.showLog",
+		"onCommand:openremotewsl.restartServer",
 		"onResolveRemoteAuthority:wsl",
 		"onView:wslTargets"
 	],
@@ -84,6 +85,11 @@
 			{
 				"command": "openremotewsl.showLog",
 				"title": "Show Log",
+				"category": "Remote-WSL"
+			},
+			{
+				"command": "openremotewsl.restartServer",
+				"title": "Restart Remote Server",
 				"category": "Remote-WSL"
 			},
 			{
@@ -153,6 +159,11 @@
 					"group": "remote_20_wsl_1general@2"
 				},
 				{
+					"command": "openremotewsl.restartServer",
+					"when": "remoteName =~ /^wsl$/",
+					"group": "remote_20_wsl_1general@3"
+				},
+				{
 					"command": "openremotewsl.showLog",
 					"when": "remoteName =~ /^wsl$/",
 					"group": "remote_20_wsl_1general@4"
@@ -173,6 +184,10 @@
 				},
 				{
 					"command": "openremotewsl.connectUsingDistroInNewWindow",
+					"when": "(isWindows && !isWeb)"
+				},
+				{
+					"command": "openremotewsl.restartServer",
 					"when": "(isWindows && !isWeb)"
 				},
 				{
@@ -244,6 +259,11 @@
 					"command": "openremotewsl.explorer.setDefaultDistro",
 					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
 					"group": "management@1"
+				},
+				{
+					"command": "openremotewsl.restartServer",
+					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
+					"group": "management@0"
 				},
 				{
 					"command": "openremotewsl.explorer.deleteDistro",

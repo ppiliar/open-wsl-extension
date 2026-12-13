@@ -5,7 +5,7 @@ import { Disposable } from './common/disposable';
 import { openRemoteWSLWindow, openRemoteWSLLocationWindow, promptInstallNewWSLDistro, deleteWSLDistro, setDefaultWSLDistro } from './commands';
 import { WSLManager } from './wsl/wslManager';
 
-class DistroItem {
+export class DistroItem {
     constructor(
         public name: string,
         public isDefault: boolean,
