@@ -15,7 +15,7 @@ async function getVSCodeProductJson() {
 export interface IServerConfig {
     version: string;
     commit: string;
-    quality: string;
+    quality?: string;
     release?: string; // vscodium-like specific
     serverApplicationName: string;
     serverDataFolderName: string;

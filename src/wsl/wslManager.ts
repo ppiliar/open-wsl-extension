@@ -1,8 +1,52 @@
 import * as cp from 'child_process';
 import { Logger } from '../common/logger';
-import { EventEmitter } from '../common/event';
 
 const wslBinary = 'wsl.exe';
+
+const WSL_TOKEN_ENV_VAR = 'SERVER_CONNECTION_TOKEN';
+
+export function decodeWSLOutput(buf: Buffer): string {
+    return buf.toString(buf.includes(0) ? 'utf16le' : 'utf8').replace(/^\uFEFF/, '');
+}
+
+export function buildExecScriptInvocation(
+    distro: string,
+    envVars: Record<string, string>,
+    args: string[] = [],
+    baseEnv: NodeJS.ProcessEnv = process.env
+): { wslArgs: string[]; env: NodeJS.ProcessEnv } {
+    const spawnEnv: NodeJS.ProcessEnv = { ...baseEnv };
+    const envArgs = Object.entries(envVars)
+        .filter(([key]) => key !== WSL_TOKEN_ENV_VAR)
+        .map(([key, value]) => `${key}=${value}`);
+
+    const token = envVars[WSL_TOKEN_ENV_VAR];
+    if (token) {
+        const wslEnvKeys = Object.keys(spawnEnv).filter(k => k.toUpperCase() === 'WSLENV');
+        const wslEnvEntries = wslEnvKeys
+            .flatMap(k => (spawnEnv[k] ?? '').split(':'))
+            .filter(entry => entry && entry !== WSL_TOKEN_ENV_VAR && !entry.startsWith(`${WSL_TOKEN_ENV_VAR}/`));
+        for (const k of wslEnvKeys) {
+            delete spawnEnv[k];
+        }
+        spawnEnv.WSLENV = [...wslEnvEntries, `${WSL_TOKEN_ENV_VAR}/u`].join(':');
+        spawnEnv[WSL_TOKEN_ENV_VAR] = token;
+    }
+
+    const bashArgs = args.length > 0 ? ['bash', '-s', '--', ...args] : ['bash', '-s'];
+    const wslArgs = envArgs.length > 0
+        ? ['--distribution', distro, '--exec', 'env', ...envArgs, ...bashArgs]
+        : ['--distribution', distro, '--exec', ...bashArgs];
+
+    return { wslArgs, env: spawnEnv };
+}
+
+export interface WSLCommandResult {
+    readonly stdout: string;
+    readonly stderr: string;
+    kill(): void;
+    readonly exitPromise: Promise<{ exitCode: number }>;
+}
 
 export interface WSLDistro {
     isDefault: boolean;
@@ -21,13 +65,7 @@ export class WSLManager {
     }
 
     async listDistros() {
-        const resp = this._runWSLCommand(['--list', '--verbose'], 'utf16le');
-        const { exitCode } = await resp.exitPromise;
-        const { stdout, stderr } = resp;
-        if (exitCode) {
-            this.logger.trace(`Command wsl listDistros exited with code ${exitCode}`, stdout + '\n\n' + stderr);
-            throw new Error(`Command wsl listDistros exited with code ${exitCode}`);
-        }
+        const stdout = await this._execWSL('listDistros', ['--list', '--verbose']);
 
         const regex = /(?<default>\*|\s)\s+(?<name>[\w\.-]+)\s+(?<state>[\w]+)\s+(?<version>\d)/;
         const distros: WSLDistro[] = [];
@@ -47,16 +85,13 @@ export class WSLManager {
     }
 
     async listOnlineDistros() {
-        const resp = this._runWSLCommand(['--list', '--online'], 'utf16le');
-        const { exitCode } = await resp.exitPromise;
-        const { stdout, stderr } = resp;
-        if (exitCode) {
-            this.logger.trace(`Command wsl listOnlineDistros exited with code ${exitCode}`, stdout + '\n\n' + stderr);
-            throw new Error(`Command wsl listOnlineDistros exited with code ${exitCode}`);
-        }
+        const stdout = await this._execWSL('listOnlineDistros', ['--list', '--online']);
 
         let lines = stdout.split(/\r?\n/);
         const idx = lines.findIndex(l => /\s*NAME\s+FRIENDLY NAME\s*/.test(l));
+        if (idx < 0) {
+            return [];
+        }
         lines = lines.slice(idx + 1);
 
         const regex = /(?<name>[\w\.-]+)\s+(?<friendlyName>\w.+\w)/;
@@ -75,45 +110,68 @@ export class WSLManager {
     }
 
     async setDefaultDistro(distroName: string) {
-        const resp = this._runWSLCommand(['--set-default', distroName], 'utf16le');
-        const { exitCode } = await resp.exitPromise;
-        const { stdout, stderr } = resp;
-        if (exitCode) {
-            this.logger.trace(`Command wsl setDefaultDistro exited with code ${exitCode}`, stdout + '\n\n' + stderr);
-            throw new Error(`Command wsl setDefaultDistro exited with code ${exitCode}`);
-        }
+        await this._execWSL('setDefaultDistro', ['--set-default', distroName]);
     }
 
     async deleteDistro(distroName: string) {
-        const resp = this._runWSLCommand(['--unregister', distroName], 'utf16le');
+        await this._execWSL('deleteDistro', ['--unregister', distroName]);
+    }
+
+    async execScript(script: string, envVars: Record<string, string>, distro: string, args: string[] = []): Promise<WSLCommandResult> {
+        const { wslArgs, env } = buildExecScriptInvocation(distro, envVars, args);
+        return this._runWSLCommand(
+            wslArgs,
+            'utf8',
+            {
+                stdinData: script.replace(/\r\n/g, '\n'),
+                env,
+            }
+        );
+    }
+
+    private async _execWSL(label: string, args: string[]): Promise<string> {
+        const resp = this._runWSLCommand(args, 'auto');
         const { exitCode } = await resp.exitPromise;
         const { stdout, stderr } = resp;
         if (exitCode) {
-            this.logger.trace(`Command wsl deleteDistro exited with code ${exitCode}`, stdout + '\n\n' + stderr);
-            throw new Error(`Command wsl deleteDistro exited with code ${exitCode}`);
+            this.logger.trace(`Command wsl ${label} exited with code ${exitCode}`, stdout + '\n\n' + stderr);
+            throw new Error(`Command wsl ${label} exited with code ${exitCode}`);
         }
+        return stdout;
     }
-
-    async exec(cmd: string, args: string[], distro: string) {
-        return this._runWSLCommand(['--distribution', distro, '--', cmd, ...args], 'utf8');
-    }
-
-    private _runWSLCommand(args: string[], encoding: 'utf8' | 'utf16le') {
+    private _runWSLCommand(
+        args: string[],
+        encoding: 'utf8' | 'auto',
+        options?: { stdinData?: string; env?: NodeJS.ProcessEnv }
+    ): WSLCommandResult {
         this.logger.trace(`Running WSL command: ${wslBinary} ${args.join(' ')}`);
 
-        const cmd = cp.spawn(wslBinary, args, { windowsHide: true, windowsVerbatimArguments: true });
+        const cmd = cp.spawn(wslBinary, args, {
+            windowsHide: true,
+            windowsVerbatimArguments: false,
+            env: options?.env,
+        });
 
-        const stdoutDataEmitter = new EventEmitter<Buffer>();
+        if (options?.stdinData !== undefined && cmd.stdin) {
+            cmd.stdin.on('error', (err) => {
+                this.logger.trace(`WSL stdin error: ${err.message}`);
+            });
+            cmd.stdin.end(options.stdinData, 'utf8');
+        }
+
         const stdoutData: Buffer[] = [];
-        const stderrDataEmitter = new EventEmitter<Buffer>();
         const stderrData: Buffer[] = [];
+        cmd.stdout.on('error', (err) => {
+            this.logger.trace(`WSL stdout error: ${err.message}`);
+        });
+        cmd.stderr.on('error', (err) => {
+            this.logger.trace(`WSL stderr error: ${err.message}`);
+        });
         cmd.stdout.on('data', (data: Buffer) => {
             stdoutData.push(data);
-            stdoutDataEmitter.fire(data);
         });
         cmd.stderr.on('data', (data: Buffer) => {
             stderrData.push(data);
-            stderrDataEmitter.fire(data);
         });
 
         const exitPromise = new Promise<{ exitCode: number }>((resolve, reject) => {
@@ -121,23 +179,24 @@ export class WSLManager {
                 this.logger.error(`Error running WSL command: ${wslBinary} ${args.join(' ')}`, err);
                 reject(err);
             });
-            cmd.on('exit', (code, _signal) => {
-                resolve({ exitCode: code ?? 0 });
+            cmd.on('close', (code, signal) => {
+                resolve({ exitCode: code ?? (signal ? 1 : 0) });
             });
         });
 
         return {
             get stdout() {
-                return Buffer.concat(stdoutData).toString(encoding);
+                const buf = Buffer.concat(stdoutData);
+                return encoding === 'auto' ? decodeWSLOutput(buf) : buf.toString(encoding);
             },
             get stderr() {
-                return Buffer.concat(stderrData).toString(encoding);
+                const buf = Buffer.concat(stderrData);
+                return encoding === 'auto' ? decodeWSLOutput(buf) : buf.toString(encoding);
             },
-            get onStdoutData() {
-                return stdoutDataEmitter.event;
-            },
-            get onStderrData() {
-                return stderrDataEmitter.event;
+            kill() {
+                if (!cmd.killed) {
+                    cmd.kill();
+                }
             },
             exitPromise
         };

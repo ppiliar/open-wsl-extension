@@ -58,7 +58,7 @@ export class RemoteWSLResolver implements vscode.RemoteAuthorityResolver, vscode
             cancellable: false
         }, async () => {
             try {
-                const installResult = await installCodeServer(this.wslManager, distroName, serverDownloadUrlTemplate, [], [], this.logger);
+                const installResult = await installCodeServer(this.wslManager, distroName, serverDownloadUrlTemplate, this.logger);
 
                 this.labelFormatterDisposable?.dispose();
                 this.labelFormatterDisposable = vscode.workspace.registerResourceLabelFormatter({

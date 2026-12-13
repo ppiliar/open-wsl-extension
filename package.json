@@ -44,7 +44,7 @@
 			"properties": {
 				"remote.WSL.serverDownloadUrlTemplate": {
 					"type": "string",
-					"description": "The URL from where the vscode server will be downloaded. You can use the following variables and they will be replaced dynamically:\n- ${quality}: vscode server quality, e.g. stable or insiders\n- ${version}: vscode server version, e.g. 1.69.0\n- ${commit}: vscode server release commit\n- ${arch}: vscode server arch, e.g. x64, armhf, arm64\n- ${release}: release number, vscodium only https://github.com/VSCodium/vscodium/pull/1192",
+					"description": "The URL from where the vscode server will be downloaded. You can use the following variables and they will be replaced dynamically:\n- ${quality}: vscode server quality, e.g. stable or insiders\n- ${version}: vscode server version, e.g. 1.69.0\n- ${commit}: vscode server release commit\n- ${os}: target operating system, e.g. linux\n- ${arch}: vscode server arch, e.g. x64, arm64\n- ${release}: release number, vscodium only https://github.com/VSCodium/vscodium/pull/1192",
 					"scope": "application"
 				}
 			}
@@ -286,6 +286,7 @@
 		"compile": "tsc -b",
 		"watch": "node esbuild.js --watch",
 		"lint": "eslint src",
+		"lint:scripts": "shellcheck -s bash scripts/server.sh",
 		"package": "npx @vscode/vsce package",
 		"update-dts": "npx @vscode/dts dev 1.82.0 && npx @vscode/dts 1.82.0",
 		"check-dts": "npx @vscode/dts dev main && npx @vscode/dts main && npm run compile && npm run update-dts",
