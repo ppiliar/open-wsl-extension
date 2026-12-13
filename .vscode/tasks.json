@@ -4,7 +4,17 @@
 		{
 			"type": "npm",
 			"script": "watch",
-			"problemMatcher": "$tsc-watch",
+			"problemMatcher": {
+				"owner": "esbuild",
+				"pattern": {
+					"regexp": "^$"
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^\\[watch\\] build started$",
+					"endsPattern": "^\\[watch\\] build finished$"
+				}
+			},
 			"isBackground": true,
 			"presentation": {
 				"reveal": "never"
@@ -13,6 +23,19 @@
 				"kind": "build",
 				"isDefault": true
 			}
+		},
+		{
+			"type": "npm",
+			"script": "check-dts",
+			"label": "check-dts",
+			"problemMatcher": "$tsc"
+		},
+		{
+			"type": "npm",
+			"script": "verify",
+			"label": "verify",
+			"group": "test",
+			"problemMatcher": []
 		}
 	]
 }

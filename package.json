@@ -13,7 +13,7 @@
 	},
 	"icon": "resources/icon.png",
 	"engines": {
-		"vscode": "^1.70.2"
+		"vscode": "^1.82.0"
 	},
 	"extensionKind": [
 		"ui"
@@ -37,7 +37,7 @@
 		"onResolveRemoteAuthority:wsl",
 		"onView:wslTargets"
 	],
-	"main": "./out/extension.js",
+	"main": "./dist/extension.js",
 	"contributes": {
 		"configuration": {
 			"title": "WSL",
@@ -279,24 +279,24 @@
 		}
 	},
 	"scripts": {
-		"postinstall": "yarn update-dts",
-		"vscode:prepublish": "webpack --mode production",
-		"webpack": "webpack --mode development",
+		"postinstall": "npm run update-dts",
+		"vscode:prepublish": "npm run check-types && node esbuild.js --production",
+		"check-types": "tsc --noEmit",
+		"bundle": "node esbuild.js",
 		"compile": "tsc -b",
-		"watch": "tsc -b -w",
-		"package": "npx vsce package --yarn",
-		"update-dts": "npx vscode-dts dev && npx vscode-dts main"
+		"watch": "node esbuild.js --watch",
+		"lint": "eslint src",
+		"package": "npx @vscode/vsce package",
+		"update-dts": "npx @vscode/dts dev 1.82.0 && npx @vscode/dts 1.82.0",
+		"check-dts": "npx @vscode/dts dev main && npx @vscode/dts main && npm run compile && npm run update-dts",
+		"verify": "npm run lint && npm run compile"
 	},
 	"devDependencies": {
-		"@types/node": "^16.17.1",
-		"@types/webpack": "^5.28.2",
-		"@typescript-eslint/eslint-plugin": "^6.5.0",
-		"@typescript-eslint/parser": "^6.5.0",
-		"eslint": "^8.48.0",
-		"eslint-plugin-jsdoc": "^46.5.1",
-		"ts-loader": "^9.4.4",
-		"typescript": "^5.2.2",
-		"webpack": "^5.88.2",
-		"webpack-cli": "^5.1.4"
+		"@types/node": "^22.20.8",
+		"@typescript-eslint/eslint-plugin": "^8.75.0",
+		"@typescript-eslint/parser": "^8.75.0",
+		"esbuild": "^0.28.2",
+		"eslint": "^10.16.0",
+		"typescript": "^5.9.3"
 	}
 }
