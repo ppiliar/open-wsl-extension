@@ -1,59 +1,71 @@
 import * as vscode from 'vscode';
 
-type LogLevel = 'Trace' | 'Info' | 'Error';
+export interface Logger {
+	trace(message: string, data?: any): void;
+	info(message: string, data?: any): void;
+	warn(message: string, data?: any): void;
+	error(message: string, data?: any): void;
+}
 
-export default class Log {
-	private output: vscode.OutputChannel;
-
-	constructor(name: string) {
-		this.output = vscode.window.createOutputChannel(name);
+function formatData(data: any): string {
+	if (data instanceof Error) {
+		return data.stack || data.message;
 	}
+	if (typeof data === 'object' && data !== null) {
+		try {
+			return JSON.stringify(data);
+		} catch {
+			return String(data);
+		}
+	}
+	return String(data);
+}
 
-	private data2String(data: any): string {
-		if (data instanceof Error) {
-			return data.stack || data.message;
+class ChannelLogger implements Logger {
+	constructor(
+		protected readonly output: vscode.LogOutputChannel,
+		private readonly scope?: string
+	) {}
+
+	private write(level: keyof Logger, message: string, data?: any): void {
+		let text = this.scope ? `[${this.scope}] ${message}` : message;
+		if (data !== undefined) {
+			text += `\n${formatData(data)}`;
 		}
-		if (data.success === false && data.message) {
-			return data.message;
-		}
-		return data.toString();
+		this.output[level](text);
 	}
 
 	public trace(message: string, data?: any): void {
-		this.logLevel('Trace', message, data);
+		this.write('trace', message, data);
 	}
 
 	public info(message: string, data?: any): void {
-		this.logLevel('Info', message, data);
+		this.write('info', message, data);
+	}
+
+	public warn(message: string, data?: any): void {
+		this.write('warn', message, data);
 	}
 
 	public error(message: string, data?: any): void {
-		this.logLevel('Error', message, data);
-	}
-
-	public logLevel(level: LogLevel, message: string, data?: any): void {
-		this.output.appendLine(`[${level}  - ${this.now()}] ${message}`);
-		if (data) {
-			this.output.appendLine(this.data2String(data));
-		}
-	}
-
-	private now(): string {
-		const now = new Date();
-		return padLeft(now.getUTCHours() + '', 2, '0')
-			+ ':' + padLeft(now.getMinutes() + '', 2, '0')
-			+ ':' + padLeft(now.getUTCSeconds() + '', 2, '0') + '.' + now.getMilliseconds();
-	}
-
-	public show() {
-		this.output.show();
-	}
-
-	public dispose() {
-		this.output.dispose();
+		this.write('error', message, data);
 	}
 }
 
-function padLeft(s: string, n: number, pad = ' ') {
-	return pad.repeat(Math.max(0, n - s.length)) + s;
+export default class Log extends ChannelLogger {
+	constructor(name: string) {
+		super(vscode.window.createOutputChannel(name, { log: true }));
+	}
+
+	public scoped(scope: string): Logger {
+		return new ChannelLogger(this.output, scope);
+	}
+
+	public show(): void {
+		this.output.show();
+	}
+
+	public dispose(): void {
+		this.output.dispose();
+	}
 }

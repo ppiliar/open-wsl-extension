@@ -1,5 +1,5 @@
 import * as cp from 'child_process';
-import Log from '../common/logger';
+import { Logger } from '../common/logger';
 import { EventEmitter } from '../common/event';
 
 const wslBinary = 'wsl.exe';
@@ -17,7 +17,7 @@ export interface WSLOnlineDistro {
 }
 
 export class WSLManager {
-    constructor(private readonly logger: Log) {
+    constructor(private readonly logger: Logger) {
     }
 
     async listDistros() {
