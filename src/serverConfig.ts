@@ -25,8 +25,23 @@ export interface IServerConfig {
 export async function getVSCodeServerConfig(): Promise<IServerConfig> {
     const productJson = await getVSCodeProductJson();
 
+    const missingFields: string[] = [];
+    if (!productJson.commit || typeof productJson.commit !== 'string') {
+        missingFields.push('commit');
+    }
+    if (!productJson.serverApplicationName || typeof productJson.serverApplicationName !== 'string') {
+        missingFields.push('serverApplicationName');
+    }
+    if (!productJson.serverDataFolderName || typeof productJson.serverDataFolderName !== 'string') {
+        missingFields.push('serverDataFolderName');
+    }
+
+    if (missingFields.length > 0) {
+        throw new Error(`Invalid editor product.json: missing required field(s): ${missingFields.join(', ')}`);
+    }
+
     return {
-        version: vscode.version.replace('-insider',''),
+        version: vscode.version.split('-')[0],
         commit: productJson.commit,
         quality: productJson.quality,
         release: productJson.release,
