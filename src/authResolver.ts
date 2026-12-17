@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import Log from './common/logger';
-import { installCodeServer, ServerInstallError } from './serverSetup';
+import { installCodeServer, ServerInstallError, ServerInstallResult } from './serverSetup';
 import { createWSLBridgeConnection } from './wsl/wslBridge';
 import { WSLManager } from './wsl/wslManager';
 
@@ -8,6 +8,10 @@ export const REMOTE_WSL_AUTHORITY = 'wsl';
 
 export function getRemoteAuthority(distro: string) {
     return `${REMOTE_WSL_AUTHORITY}+${distro}`;
+}
+
+export function normalizeDistroName(distro: string): string {
+    return distro.toLowerCase();
 }
 
 export function getDistroFromAuthority(authority: string | undefined): string | undefined {
@@ -29,6 +33,8 @@ export class RemoteWSLResolver implements vscode.RemoteAuthorityResolver, vscode
 
     private labelFormatterDisposable: vscode.Disposable | undefined;
     private _activeDistro: string | undefined;
+    private _connectedServerToken: string | undefined;
+    private _reloading = false;
 
     constructor(
         private readonly wslManager: WSLManager,
@@ -58,32 +64,9 @@ export class RemoteWSLResolver implements vscode.RemoteAuthorityResolver, vscode
             location: vscode.ProgressLocation.Notification,
             cancellable: false
         }, async () => {
+            let installResult: ServerInstallResult;
             try {
-                const installResult = await installCodeServer(this.wslManager, distroName, serverDownloadUrlTemplate, log);
-
-                this.labelFormatterDisposable?.dispose();
-                this.labelFormatterDisposable = vscode.workspace.registerResourceLabelFormatter({
-                    scheme: 'vscode-remote',
-                    authority: `${REMOTE_WSL_AUTHORITY}+*`,
-                    formatting: {
-                        label: '${path}',
-                        separator: '/',
-                        tildify: true,
-                        workspaceSuffix: `WSL: ${distroName}`,
-                        workspaceTooltip: `Running in ${distroName}`
-                    }
-                });
-
-                return new vscode.ManagedResolvedAuthority(
-                    () => createWSLBridgeConnection(
-                        distroName,
-                        installResult.nodePath,
-                        installResult.listeningOn,
-                        log,
-                        (args) => this.wslManager.spawnRaw(args)
-                    ),
-                    installResult.connectionToken
-                );
+                installResult = await installCodeServer(this.wslManager, distroName, serverDownloadUrlTemplate, log);
             } catch (e: unknown) {
                 log.error('Error resolving WSL remote authority', e);
 
@@ -115,6 +98,41 @@ export class RemoteWSLResolver implements vscode.RemoteAuthorityResolver, vscode
 
                 throw vscode.RemoteAuthorityResolverError.NotAvailable(e.message, true);
             }
+
+            if (this._connectedServerToken && installResult.connectionToken !== this._connectedServerToken) {
+                log.info('WSL server instance changed (restarted or recreated); reloading window to establish a fresh session');
+                if (!this._reloading) {
+                    this._reloading = true;
+                    void vscode.commands.executeCommand('workbench.action.reloadWindow');
+                }
+                throw vscode.RemoteAuthorityResolverError.NotAvailable('WSL server restarted; reloading window', true);
+            }
+
+            this._connectedServerToken = installResult.connectionToken;
+
+            this.labelFormatterDisposable?.dispose();
+            this.labelFormatterDisposable = vscode.workspace.registerResourceLabelFormatter({
+                scheme: 'vscode-remote',
+                authority: `${REMOTE_WSL_AUTHORITY}+*`,
+                formatting: {
+                    label: '${path}',
+                    separator: '/',
+                    tildify: true,
+                    workspaceSuffix: `WSL: ${distroName}`,
+                    workspaceTooltip: `Running in ${distroName}`
+                }
+            });
+
+            return new vscode.ManagedResolvedAuthority(
+                () => createWSLBridgeConnection(
+                    distroName,
+                    installResult.nodePath,
+                    installResult.listeningOn,
+                    log,
+                    (args) => this.wslManager.spawnRaw(args)
+                ),
+                installResult.connectionToken
+            );
         });
     }
 

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { REMOTE_WSL_AUTHORITY } from './authResolver';
+import { normalizeDistroName, REMOTE_WSL_AUTHORITY } from './authResolver';
 
 export class RemoteLocationHistory {
     private static STORAGE_KEY = 'remoteLocationHistory_v0';
@@ -12,23 +12,25 @@ export class RemoteLocationHistory {
     }
 
     getHistory(host: string): string[] {
-        return this.remoteLocationHistory[host] || [];
+        return this.remoteLocationHistory[normalizeDistroName(host)] || [];
     }
 
     async addLocation(host: string, path: string) {
-        let hostLocations = this.remoteLocationHistory[host] || [];
+        const key = normalizeDistroName(host);
+        const hostLocations = this.remoteLocationHistory[key] || [];
         if (!hostLocations.includes(path)) {
             hostLocations.unshift(path);
-            this.remoteLocationHistory[host] = hostLocations;
+            this.remoteLocationHistory[key] = hostLocations;
 
             await this.context.globalState.update(RemoteLocationHistory.STORAGE_KEY, this.remoteLocationHistory);
         }
     }
 
     async removeLocation(host: string, path: string) {
-        let hostLocations = this.remoteLocationHistory[host] || [];
+        const key = normalizeDistroName(host);
+        let hostLocations = this.remoteLocationHistory[key] || [];
         hostLocations = hostLocations.filter(l => l !== path);
-        this.remoteLocationHistory[host] = hostLocations;
+        this.remoteLocationHistory[key] = hostLocations;
 
         await this.context.globalState.update(RemoteLocationHistory.STORAGE_KEY, this.remoteLocationHistory);
     }

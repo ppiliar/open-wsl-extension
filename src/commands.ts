@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
-import { getRemoteAuthority } from './authResolver';
+import { getRemoteAuthority, normalizeDistroName } from './authResolver';
 import Log from './common/logger';
+import { ServerRestartSignal } from './serverRestartSignal';
 import { stopCodeServer } from './serverSetup';
 import { WSLDistro, WSLManager, WSLOnlineDistro } from './wsl/wslManager';
 import wslTerminal from './wsl/wslTerminal';
@@ -22,7 +23,7 @@ async function showDistrosPicker(wslManager: WSLManager, placeHolder: string): P
 async function showOnlineDistrosPicker(wslManager: WSLManager, placeHolder: string): Promise<WSLOnlineDistro | undefined> {
     const pickItemsPromise = Promise.all([wslManager.listOnlineDistros(), wslManager.listDistros()])
         .then(([onlineDistros, localDistros]) => {
-            const distroToInstall = onlineDistros.filter(d => !localDistros.some(l => l.name === d.name));
+            const distroToInstall = onlineDistros.filter(d => !localDistros.some(l => normalizeDistroName(l.name) === normalizeDistroName(d.name)));
             return distroToInstall.map(distroData => {
                 return {
                     ...distroData,
@@ -88,6 +89,7 @@ export async function deleteWSLDistro(wslManager: WSLManager, distroName: string
 export async function restartRemoteServer(
     wslManager: WSLManager,
     logger: Log,
+    restartSignal: ServerRestartSignal,
     distroName?: string,
     currentRemoteDistro?: string
 ) {
@@ -108,7 +110,9 @@ export async function restartRemoteServer(
         await stopCodeServer(wslManager, targetDistro!, logger.scoped(targetDistro!));
     });
 
-    if (currentRemoteDistro && targetDistro === currentRemoteDistro) {
+    await restartSignal.notify(targetDistro);
+
+    if (currentRemoteDistro && normalizeDistroName(targetDistro) === normalizeDistroName(currentRemoteDistro)) {
         await vscode.commands.executeCommand('workbench.action.reloadWindow');
     } else {
         void vscode.window.showInformationMessage(`Remote server stopped in "${targetDistro}". It will start automatically on next connection.`);

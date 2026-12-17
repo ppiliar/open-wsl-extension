@@ -4,6 +4,7 @@ import { RemoteWSLResolver, REMOTE_WSL_AUTHORITY, getDistroFromAuthority } from 
 import { promptOpenRemoteWSLWindow, restartRemoteServer } from './commands';
 import { DistroItem, DistroTreeDataProvider } from './distroTreeView';
 import { getRemoteWorkspaceLocationData, RemoteLocationHistory } from './remoteLocationHistory';
+import { ServerRestartSignal } from './serverRestartSignal';
 import { WSLManager } from './wsl/wslManager';
 import { isWindows } from './common/platform';
 
@@ -19,6 +20,9 @@ export async function activate(context: vscode.ExtensionContext) {
     const remoteWSLResolver = new RemoteWSLResolver(wslManager, logger);
     context.subscriptions.push(vscode.workspace.registerRemoteAuthorityResolver(REMOTE_WSL_AUTHORITY, remoteWSLResolver));
     context.subscriptions.push(remoteWSLResolver);
+
+    const restartSignal = new ServerRestartSignal(context.globalStorageUri.fsPath, logger);
+    context.subscriptions.push(restartSignal);
 
     const locationHistory = new RemoteLocationHistory(context);
     const locationData = getRemoteWorkspaceLocationData();
@@ -37,7 +41,7 @@ export async function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.showLog', () => logger.show()));
     context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.restartServer', (item?: DistroItem) => {
         const currentDistro = remoteWSLResolver.activeDistro ?? getDistroFromAuthority(vscode.env.remoteAuthority);
-        return restartRemoteServer(wslManager, logger, item?.name, currentDistro);
+        return restartRemoteServer(wslManager, logger, restartSignal, item?.name, currentDistro);
     }));
 }
 
