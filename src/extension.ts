@@ -13,7 +13,7 @@ export async function activate(context: vscode.ExtensionContext) {
         return;
     }
 
-    const logger = new Log('Remote - WSL');
+    const logger = new Log('Open WSL');
     context.subscriptions.push(logger);
 
     const wslManager = new WSLManager(logger);
@@ -34,12 +34,12 @@ export async function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(vscode.window.createTreeView('wslTargets', { treeDataProvider: distroTreeDataProvider }));
     context.subscriptions.push(distroTreeDataProvider);
 
-    context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.connect', () => promptOpenRemoteWSLWindow(wslManager, true, true)));
-    context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.connectInNewWindow', () => promptOpenRemoteWSLWindow(wslManager, true, false)));
-    context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.connectUsingDistro', () => promptOpenRemoteWSLWindow(wslManager, false, true)));
-    context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.connectUsingDistroInNewWindow', () => promptOpenRemoteWSLWindow(wslManager, false, false)));
-    context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.showLog', () => logger.show()));
-    context.subscriptions.push(vscode.commands.registerCommand('openremotewsl.restartServer', (item?: DistroItem) => {
+    context.subscriptions.push(vscode.commands.registerCommand('openwsl.connect', () => promptOpenRemoteWSLWindow(wslManager, true, true)));
+    context.subscriptions.push(vscode.commands.registerCommand('openwsl.connectInNewWindow', () => promptOpenRemoteWSLWindow(wslManager, true, false)));
+    context.subscriptions.push(vscode.commands.registerCommand('openwsl.connectUsingDistro', () => promptOpenRemoteWSLWindow(wslManager, false, true)));
+    context.subscriptions.push(vscode.commands.registerCommand('openwsl.connectUsingDistroInNewWindow', () => promptOpenRemoteWSLWindow(wslManager, false, false)));
+    context.subscriptions.push(vscode.commands.registerCommand('openwsl.showLog', () => logger.show()));
+    context.subscriptions.push(vscode.commands.registerCommand('openwsl.restartServer', (item?: DistroItem) => {
         const currentDistro = remoteWSLResolver.activeDistro ?? getDistroFromAuthority(vscode.env.remoteAuthority);
         return restartRemoteServer(wslManager, logger, restartSignal, item?.name, currentDistro);
     }));

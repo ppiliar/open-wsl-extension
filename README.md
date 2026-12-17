@@ -1,8 +1,14 @@
-# Open Remote - WSL
+# Open WSL
 
-![Open Remote WSL](https://raw.githubusercontent.com/jeanp413/open-remote-wsl/master/docs/images/open-remote-wsl.gif)
+![Open WSL](https://raw.githubusercontent.com/ppiliar/open-wsl-extension/main/docs/images/open-wsl.gif)
 
 Open any folder in the Windows Subsystem for Linux (WSL) from VSCodium and compatible VS Code forks.
+
+## Why Open WSL?
+
+- **Multi-window safe:** Closing one WSL window never disrupts your other open windows.
+- **Sleep & hibernate recovery:** Your WSL window reconnects automatically after your PC wakes up.
+- **Restart Remote Server command:** Restart a distro's remote server in one click, without shutting down all of WSL.
 
 ## Supported Platforms
 
@@ -14,22 +20,18 @@ Open any folder in the Windows Subsystem for Linux (WSL) from VSCodium and compa
 - `wget` or `curl` installed in the WSL distro (to download the remote extension host server archive)
 - `flock` (included in `util-linux` on standard Linux distros) for safe concurrent window startup
 
-## Architecture Highlights
-
-- **Multi-window-safe server lifecycle:** Server installation and startup are serialized per commit with `flock`, and the remote server is launched as a detached daemon (`setsid`/`nohup`) with no window-bound keep-alive loop — closing the first window will not kill other open WSL windows.
-- **Sleep/hibernate recovery:** Uses `ManagedResolvedAuthority` over a `wsl.exe` stdio bridge (powered by the remote server's bundled `node` binary) instead of relying on fragile Windows ↔ WSL2 `127.0.0.1` port forwarding, with active server liveness probes and automatic reconnect on wake.
-
 ## Proposed API Enablement
 
 This extension uses VS Code's `resolvers` and `contribViewsRemote` proposed APIs.
 
-- **VSCodium (1.82+):** `jeanp413.open-remote-wsl` is allowlisted automatically; no manual configuration is required.
-- **Other VS Code forks:** Either allowlist `jeanp413.open-remote-wsl` in your editor's `product.json` under `extensionEnabledApiProposals`, or enable it in `argv.json` via `Preferences: Configure Runtime Arguments`:
+> **Note:** If you previously used `jeanp413.open-remote-wsl`, uninstall it first so only one extension registers the `wsl` remote authority.
+
+Enable `ppiliar.open-wsl` in `argv.json` via `Preferences: Configure Runtime Arguments` (then fully restart your editor), or allowlist it in your editor's `product.json` under `extensionEnabledApiProposals`:
 
 ```json
 {
     "enable-proposed-api": [
-        "jeanp413.open-remote-wsl"
+        "ppiliar.open-wsl"
     ]
 }
 ```
@@ -40,6 +42,10 @@ This extension uses VS Code's `resolvers` and `contribViewsRemote` proposed APIs
 
 ## Commands
 
-- **Remote-WSL: Connect to WSL** / **Connect using Distro...**: Open the default or selected WSL distro in the current or a new window.
-- **Remote-WSL: Restart Remote Server**: Cleanly stops the running remote server for the active or selected WSL distro (and reloads the current window if connected to it).
-- **Remote-WSL: Show Log**: Open the `Remote - WSL` output channel (adjust verbosity via the Output panel gear icon or `Developer: Set Log Level...`).
+- **Open WSL: Connect to WSL** / **Connect to WSL using Distro...**: Open the default or selected WSL distro in the current or a new window.
+- **Open WSL: Restart Remote Server**: Cleanly stops the running remote server for the active or selected WSL distro (and reloads the current window if connected to it).
+- **Open WSL: Show Log**: Open the `Open WSL` output channel (adjust verbosity via the Output panel gear icon or `Developer: Set Log Level...`).
+
+## Credits
+
+Open WSL is a fork of [jeanp413/open-remote-wsl](https://github.com/jeanp413/open-remote-wsl) (`v0.0.5`, MIT License), built to address multi-window lifecycle issues and Windows sleep/hibernate recovery. See [LICENSE.txt](LICENSE.txt) for license details.

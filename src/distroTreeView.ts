@@ -35,15 +35,15 @@ export class DistroTreeDataProvider extends Disposable implements vscode.TreeDat
     ) {
         super();
 
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.addDistro', () => promptInstallNewWSLDistro(wslManager)));
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.refresh', () => this.refresh()));
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.emptyWindowInNewWindow', e => this.openRemoteWSLWindow(e, false)));
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.emptyWindowInCurrentWindow', e => this.openRemoteWSLWindow(e, true)));
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.reopenFolderInNewWindow', e => this.openRemoteWSLocationWindow(e, false)));
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.reopenFolderInCurrentWindow', e => this.openRemoteWSLocationWindow(e, true)));
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.deleteFolderHistoryItem', e => this.deleteDistroLocation(e)));
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.setDefaultDistro', e => this.setDefaultDistro(e)));
-        this._register(vscode.commands.registerCommand('openremotewsl.explorer.deleteDistro', e => this.deleteDistro(e)));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.addDistro', () => promptInstallNewWSLDistro(wslManager)));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.refresh', () => this.refresh()));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.emptyWindowInNewWindow', e => this.openRemoteWSLWindow(e, false)));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.emptyWindowInCurrentWindow', e => this.openRemoteWSLWindow(e, true)));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.reopenFolderInNewWindow', e => this.openRemoteWSLocationWindow(e, false)));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.reopenFolderInCurrentWindow', e => this.openRemoteWSLocationWindow(e, true)));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.deleteFolderHistoryItem', e => this.deleteDistroLocation(e)));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.setDefaultDistro', e => this.setDefaultDistro(e)));
+        this._register(vscode.commands.registerCommand('openwsl.explorer.deleteDistro', e => this.deleteDistro(e)));
     }
 
     getTreeItem(element: DataTreeItem): vscode.TreeItem {
@@ -52,7 +52,7 @@ export class DistroTreeDataProvider extends Disposable implements vscode.TreeDat
             const treeItem = new vscode.TreeItem(label);
             treeItem.description = path.posix.dirname(element.path);
             treeItem.iconPath = new vscode.ThemeIcon('folder');
-            treeItem.contextValue = 'openremotewsl.explorer.folder';
+            treeItem.contextValue = 'openwsl.explorer.folder';
             return treeItem;
         }
 
@@ -60,7 +60,7 @@ export class DistroTreeDataProvider extends Disposable implements vscode.TreeDat
         treeItem.description = element.isDefault ? 'default distro' : undefined;
         treeItem.collapsibleState = element.locations.length ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None;
         treeItem.iconPath = new vscode.ThemeIcon('vm');
-        treeItem.contextValue = 'openremotewsl.explorer.distro';
+        treeItem.contextValue = 'openwsl.explorer.distro';
         return treeItem;
     }
 

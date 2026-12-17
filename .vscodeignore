@@ -7,7 +7,9 @@ build/**
 docs/**
 .gitignore
 tsconfig.json
-yarn.lock
+package-lock.json
+.gitattributes
+*.vsix
 .gitpod.yml
 eslint.config.js
 esbuild.js

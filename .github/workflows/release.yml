@@ -6,47 +6,53 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
+          cache: npm
 
       - name: Install dependencies
+        run: npm ci
+
+      - name: Verify
         run: |
-          yarn install --frozen-lockfile
+          npm run lint
+          npm run lint:scripts
+          npm test
+
+      - name: Ensure new version
+        id: version_check
+        run: |
+          version=$(jq --raw-output '.version' package.json)
+          if git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
+            echo "Tag v${version} already exists" >&2
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Package extension
         id: package_vsix
         run: |
-          yarn package
-          echo ::set-output name=vsix_path::$(ls *.vsix)
-
-          version=$(jq --raw-output '.version' package.json)
-          echo ::set-output name=version::$version
-
-      - name: Ensure new version
-        run: |
-          latest_tag=$(curl --silent -H "Accept: application/vnd.github.v3+json" https://api.github.com/repos/jeanp413/open-remote-wsl/releases/latest | jq --raw-output '.tag_name')
-          if [ "$latest_tag" = "v${{ steps.package_vsix.outputs.version }}" ]; then
-            exit 1
-          fi
+          npm run package
+          vsix_path="open-wsl-${{ steps.version_check.outputs.version }}.vsix"
+          test -f "$vsix_path"
+          echo "vsix_path=${vsix_path}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.package_vsix.outputs.version }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: v${{ steps.version_check.outputs.version }}
           files: ${{ steps.package_vsix.outputs.vsix_path }}
-
-      # - name: Publish to MS Marketplace
-      #   run: |
-      #     npx vsce publish --packagePath ${{ steps.package_vsix.outputs.vsix_path }}
-      #   env:
-      #     VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          generate_release_notes: true
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to Open VSX Registry
-        run: |
-          npx ovsx publish --packagePath ${{ steps.package_vsix.outputs.vsix_path }}
-        env:
-          OVSX_PAT: ${{ secrets.OPEN_VSX_PAT }}
+        run: npx --yes ovsx publish --trusted-publishing "${{ steps.package_vsix.outputs.vsix_path }}"

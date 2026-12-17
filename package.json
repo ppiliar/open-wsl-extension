@@ -1,16 +1,18 @@
 {
-	"name": "open-remote-wsl",
-	"displayName": "Open Remote - WSL",
+	"name": "open-wsl",
+	"displayName": "Open WSL",
 	"description": "Open any folder in the Windows Subsystem for Linux (WSL).",
-	"version": "0.0.5",
-	"publisher": "jeanp413",
+	"version": "0.1.0",
+	"publisher": "ppiliar",
+	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/jeanp413/open-remote-wsl.git"
+		"url": "https://github.com/ppiliar/open-wsl-extension.git"
 	},
 	"bugs": {
-		"url": "https://github.com/jeanp413/open-remote-wsl/issues"
+		"url": "https://github.com/ppiliar/open-wsl-extension/issues"
 	},
+	"homepage": "https://github.com/ppiliar/open-wsl-extension#readme",
 	"icon": "resources/icon.png",
 	"engines": {
 		"vscode": "^1.82.0"
@@ -25,16 +27,18 @@
 	"keywords": [
 		"remote development",
 		"remote",
-		"wsl"
+		"wsl",
+		"wsl2",
+		"vscodium"
 	],
 	"api": "none",
 	"activationEvents": [
-		"onCommand:openremotewsl.connect",
-		"onCommand:openremotewsl.connectInNewWindow",
-		"onCommand:openremotewsl.connectUsingDistro",
-		"onCommand:openremotewsl.connectUsingDistroInNewWindow",
-		"onCommand:openremotewsl.showLog",
-		"onCommand:openremotewsl.restartServer",
+		"onCommand:openwsl.connect",
+		"onCommand:openwsl.connectInNewWindow",
+		"onCommand:openwsl.connectUsingDistro",
+		"onCommand:openwsl.connectUsingDistroInNewWindow",
+		"onCommand:openwsl.showLog",
+		"onCommand:openwsl.restartServer",
 		"onResolveRemoteAuthority:wsl",
 		"onView:wslTargets"
 	],
@@ -63,74 +67,74 @@
 		},
 		"commands": [
 			{
-				"command": "openremotewsl.connect",
+				"command": "openwsl.connect",
 				"title": "Connect to WSL",
-				"category": "Remote-WSL"
+				"category": "Open WSL"
 			},
 			{
-				"command": "openremotewsl.connectInNewWindow",
+				"command": "openwsl.connectInNewWindow",
 				"title": "Connect to WSL in New Window",
-				"category": "Remote-WSL"
+				"category": "Open WSL"
 			},
 			{
-				"command": "openremotewsl.connectUsingDistro",
+				"command": "openwsl.connectUsingDistro",
 				"title": "Connect to WSL using Distro...",
-				"category": "Remote-WSL"
+				"category": "Open WSL"
 			},
 			{
-				"command": "openremotewsl.connectUsingDistroInNewWindow",
+				"command": "openwsl.connectUsingDistroInNewWindow",
 				"title": "Connect to WSL using Distro in New Window...",
-				"category": "Remote-WSL"
+				"category": "Open WSL"
 			},
 			{
-				"command": "openremotewsl.showLog",
+				"command": "openwsl.showLog",
 				"title": "Show Log",
-				"category": "Remote-WSL"
+				"category": "Open WSL"
 			},
 			{
-				"command": "openremotewsl.restartServer",
+				"command": "openwsl.restartServer",
 				"title": "Restart Remote Server",
-				"category": "Remote-WSL"
+				"category": "Open WSL"
 			},
 			{
-				"command": "openremotewsl.explorer.emptyWindowInNewWindow",
+				"command": "openwsl.explorer.emptyWindowInNewWindow",
 				"title": "Connect in New Window",
 				"icon": "$(empty-window)"
 			},
 			{
-				"command": "openremotewsl.explorer.emptyWindowInCurrentWindow",
+				"command": "openwsl.explorer.emptyWindowInCurrentWindow",
 				"title": "Connect in Current Window"
 			},
 			{
-				"command": "openremotewsl.explorer.reopenFolderInCurrentWindow",
+				"command": "openwsl.explorer.reopenFolderInCurrentWindow",
 				"title": "Open in Current Window"
 			},
 			{
-				"command": "openremotewsl.explorer.reopenFolderInNewWindow",
+				"command": "openwsl.explorer.reopenFolderInNewWindow",
 				"title": "Open in New Window",
 				"icon": "$(folder-opened)"
 			},
 			{
-				"command": "openremotewsl.explorer.deleteFolderHistoryItem",
+				"command": "openwsl.explorer.deleteFolderHistoryItem",
 				"title": "Remove From Recent List",
 				"icon": "$(x)"
 			},
 			{
-				"command": "openremotewsl.explorer.refresh",
+				"command": "openwsl.explorer.refresh",
 				"title": "Refresh",
 				"icon": "$(refresh)"
 			},
 			{
-				"command": "openremotewsl.explorer.addDistro",
+				"command": "openwsl.explorer.addDistro",
 				"title": "Add a Distro",
 				"icon": "$(plus)"
 			},
 			{
-				"command": "openremotewsl.explorer.setDefaultDistro",
+				"command": "openwsl.explorer.setDefaultDistro",
 				"title": "Set as Default Distro"
 			},
 			{
-				"command": "openremotewsl.explorer.deleteDistro",
+				"command": "openwsl.explorer.deleteDistro",
 				"title": "Delete Distro"
 			}
 		],
@@ -149,150 +153,150 @@
 		"menus": {
 			"statusBar/remoteIndicator": [
 				{
-					"command": "openremotewsl.connect",
+					"command": "openwsl.connect",
 					"when": "(isWindows && !isWeb)",
 					"group": "remote_20_wsl_1general@1"
 				},
 				{
-					"command": "openremotewsl.connectUsingDistro",
+					"command": "openwsl.connectUsingDistro",
 					"when": "(isWindows && !isWeb)",
 					"group": "remote_20_wsl_1general@2"
 				},
 				{
-					"command": "openremotewsl.restartServer",
+					"command": "openwsl.restartServer",
 					"when": "remoteName =~ /^wsl$/",
 					"group": "remote_20_wsl_1general@3"
 				},
 				{
-					"command": "openremotewsl.showLog",
+					"command": "openwsl.showLog",
 					"when": "remoteName =~ /^wsl$/",
 					"group": "remote_20_wsl_1general@4"
 				}
 			],
 			"commandPalette": [
 				{
-					"command": "openremotewsl.connect",
+					"command": "openwsl.connect",
 					"when": "(isWindows && !isWeb)"
 				},
 				{
-					"command": "openremotewsl.connectInNewWindow",
+					"command": "openwsl.connectInNewWindow",
 					"when": "(isWindows && !isWeb)"
 				},
 				{
-					"command": "openremotewsl.connectUsingDistro",
+					"command": "openwsl.connectUsingDistro",
 					"when": "(isWindows && !isWeb)"
 				},
 				{
-					"command": "openremotewsl.connectUsingDistroInNewWindow",
+					"command": "openwsl.connectUsingDistroInNewWindow",
 					"when": "(isWindows && !isWeb)"
 				},
 				{
-					"command": "openremotewsl.restartServer",
+					"command": "openwsl.restartServer",
 					"when": "(isWindows && !isWeb)"
 				},
 				{
-					"command": "openremotewsl.explorer.refresh",
+					"command": "openwsl.explorer.refresh",
 					"when": "false"
 				},
 				{
-					"command": "openremotewsl.explorer.addDistro",
+					"command": "openwsl.explorer.addDistro",
 					"when": "false"
 				},
 				{
-					"command": "openremotewsl.explorer.emptyWindowInNewWindow",
+					"command": "openwsl.explorer.emptyWindowInNewWindow",
 					"when": "false"
 				},
 				{
-					"command": "openremotewsl.explorer.emptyWindowInCurrentWindow",
+					"command": "openwsl.explorer.emptyWindowInCurrentWindow",
 					"when": "false"
 				},
 				{
-					"command": "openremotewsl.explorer.reopenFolderInCurrentWindow",
+					"command": "openwsl.explorer.reopenFolderInCurrentWindow",
 					"when": "false"
 				},
 				{
-					"command": "openremotewsl.explorer.reopenFolderInNewWindow",
+					"command": "openwsl.explorer.reopenFolderInNewWindow",
 					"when": "false"
 				},
 				{
-					"command": "openremotewsl.explorer.deleteFolderHistoryItem",
+					"command": "openwsl.explorer.deleteFolderHistoryItem",
 					"when": "false"
 				},
 				{
-					"command": "openremotewsl.explorer.setDefaultDistro",
+					"command": "openwsl.explorer.setDefaultDistro",
 					"when": "false"
 				},
 				{
-					"command": "openremotewsl.explorer.deleteDistro",
+					"command": "openwsl.explorer.deleteDistro",
 					"when": "false"
 				}
 			],
 			"view/title": [
 				{
-					"command": "openremotewsl.explorer.addDistro",
+					"command": "openwsl.explorer.addDistro",
 					"when": "view == wslTargets",
 					"group": "navigation"
 				},
 				{
-					"command": "openremotewsl.explorer.refresh",
+					"command": "openwsl.explorer.refresh",
 					"when": "view == wslTargets",
 					"group": "navigation"
 				}
 			],
 			"view/item/context": [
 				{
-					"command": "openremotewsl.explorer.emptyWindowInNewWindow",
-					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
+					"command": "openwsl.explorer.emptyWindowInNewWindow",
+					"when": "viewItem =~ /^openwsl.explorer.distro$/",
 					"group": "inline@1"
 				},
 				{
-					"command": "openremotewsl.explorer.emptyWindowInNewWindow",
-					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
+					"command": "openwsl.explorer.emptyWindowInNewWindow",
+					"when": "viewItem =~ /^openwsl.explorer.distro$/",
 					"group": "navigation@2"
 				},
 				{
-					"command": "openremotewsl.explorer.emptyWindowInCurrentWindow",
-					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
+					"command": "openwsl.explorer.emptyWindowInCurrentWindow",
+					"when": "viewItem =~ /^openwsl.explorer.distro$/",
 					"group": "navigation@1"
 				},
 				{
-					"command": "openremotewsl.explorer.setDefaultDistro",
-					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
+					"command": "openwsl.explorer.setDefaultDistro",
+					"when": "viewItem =~ /^openwsl.explorer.distro$/",
 					"group": "management@1"
 				},
 				{
-					"command": "openremotewsl.restartServer",
-					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
+					"command": "openwsl.restartServer",
+					"when": "viewItem =~ /^openwsl.explorer.distro$/",
 					"group": "management@0"
 				},
 				{
-					"command": "openremotewsl.explorer.deleteDistro",
-					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
+					"command": "openwsl.explorer.deleteDistro",
+					"when": "viewItem =~ /^openwsl.explorer.distro$/",
 					"group": "management@2"
 				},
 				{
-					"command": "openremotewsl.explorer.reopenFolderInNewWindow",
-					"when": "viewItem == openremotewsl.explorer.folder",
+					"command": "openwsl.explorer.reopenFolderInNewWindow",
+					"when": "viewItem == openwsl.explorer.folder",
 					"group": "inline@1"
 				},
 				{
-					"command": "openremotewsl.explorer.reopenFolderInNewWindow",
-					"when": "viewItem == openremotewsl.explorer.folder",
+					"command": "openwsl.explorer.reopenFolderInNewWindow",
+					"when": "viewItem == openwsl.explorer.folder",
 					"group": "navigation@2"
 				},
 				{
-					"command": "openremotewsl.explorer.reopenFolderInCurrentWindow",
-					"when": "viewItem == openremotewsl.explorer.folder",
+					"command": "openwsl.explorer.reopenFolderInCurrentWindow",
+					"when": "viewItem == openwsl.explorer.folder",
 					"group": "navigation@1"
 				},
 				{
-					"command": "openremotewsl.explorer.deleteFolderHistoryItem",
-					"when": "viewItem =~ /^openremotewsl.explorer.folder/",
+					"command": "openwsl.explorer.deleteFolderHistoryItem",
+					"when": "viewItem =~ /^openwsl.explorer.folder/",
 					"group": "navigation@3"
 				},
 				{
-					"command": "openremotewsl.explorer.deleteFolderHistoryItem",
-					"when": "viewItem =~ /^openremotewsl.explorer.folder/",
+					"command": "openwsl.explorer.deleteFolderHistoryItem",
+					"when": "viewItem =~ /^openwsl.explorer.folder/",
 					"group": "inline@2"
 				}
 			]

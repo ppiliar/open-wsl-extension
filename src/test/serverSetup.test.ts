@@ -207,7 +207,7 @@ function createStubWSLManager(
 let tmpAppRoot = '';
 
 before(async () => {
-    tmpAppRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'vscode-wsl-test-'));
+    tmpAppRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'open-wsl-test-'));
     await fs.promises.writeFile(
         path.join(tmpAppRoot, 'product.json'),
         JSON.stringify({
