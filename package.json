@@ -318,7 +318,7 @@
 		"verify": "npm run lint && npm test && npm run check-dts"
 	},
 	"devDependencies": {
-		"@types/node": "^22.20.8",
+		"@types/node": "^26.6.12",
 		"esbuild": "^0.28.2",
 		"oxlint": "^1.98.0",
 		"typescript": "^7.0.2"
