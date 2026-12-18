@@ -11,7 +11,7 @@ package-lock.json
 .gitattributes
 *.vsix
 .gitpod.yml
-eslint.config.js
+.oxlintrc.json
 esbuild.js
 **/*.map
 package.insiders.json
