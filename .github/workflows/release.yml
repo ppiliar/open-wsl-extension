@@ -47,12 +47,12 @@ jobs:
           echo "vsix_path=${vsix_path}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version_check.outputs.version }}
-          files: ${{ steps.package_vsix.outputs.vsix_path }}
-          generate_release_notes: true
-          token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ steps.version_check.outputs.version }}" \
+            "${{ steps.package_vsix.outputs.vsix_path }}" \
+            --generate-notes
 
       - name: Publish to Open VSX Registry
         run: npx --yes ovsx publish --trusted-publishing "${{ steps.package_vsix.outputs.vsix_path }}"
