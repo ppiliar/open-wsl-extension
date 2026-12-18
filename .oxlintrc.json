@@ -1,0 +1,17 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript"],
+	"categories": {
+		"correctness": "off"
+	},
+	"rules": {
+		"curly": "warn",
+		"eqeqeq": "warn",
+		"no-throw-literal": "warn",
+		"no-debugger": "warn",
+		"no-duplicate-imports": "warn",
+		"no-async-promise-executor": "warn",
+		"no-var": "warn"
+	},
+	"ignorePatterns": ["node_modules/**", "out/**", "dist/**", "**/*.d.ts", "/*.js"]
+}
